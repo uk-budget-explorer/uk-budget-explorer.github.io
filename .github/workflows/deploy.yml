@@ -40,7 +40,7 @@ jobs:
         run: |
           test -s dist/national-debt/index.html
           grep -q 'UK National Debt Calculator' dist/national-debt/index.html
-          grep -q 'https://uk-budget-explorer.github.io/national-debt/' dist/sitemap.xml
+          grep -q 'https://ukbudgetexplorer.co.uk/national-debt/' dist/sitemap.xml
           grep -q 'national-debt/' dist/index.html || grep -q 'national-debt/' dist/assets/*.js
 
       - name: Upload artifact
