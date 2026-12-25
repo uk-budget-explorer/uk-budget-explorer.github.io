@@ -91,8 +91,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
           or observed interest payments.
         </p>
         <p className="mt-2 text-xs text-slate-400">
-          Official debt stock: ONS September 2026 (provisional). Forecast interest: OBR 2026/27.
-          Financial data last reviewed 13 November 2026; sources and definitions are available under Methodology &amp; Sources.
+          Official debt stock: ONS November 2026 (provisional). Forecast interest: OBR 2026/27.
+          Financial data last reviewed 25 December 2026; sources and definitions are available under Methodology &amp; Sources.
         </p>
       </section>
 
@@ -125,7 +125,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
             <span><strong className="text-slate-200">2024 ONS population: 69.256m</strong></span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500 leading-tight">
-            ONS Total Managed Expenditure (TME), 2024/25; HM Treasury PSS reports £1,290.6bn using its publication basis.
+            ONS Total Managed Expenditure (TME), 2024/25, 22 December 2026 vintage; HM Treasury PSS November 2026 reports £1,290.3bn using its publication basis.
           </div>
         </div>
 
@@ -383,7 +383,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-white">The State Pension & Demographic Aging</h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              The State Pension sits within the Treasury's <strong className="text-emerald-400">£387.2bn social protection</strong> function for 2024/25. The function also includes a range of working-age and other benefits; it is not identical to State Pension expenditure.
+              The State Pension sits within the Treasury's <strong className="text-emerald-400">£386.3bn social protection</strong> function for 2024/25. The function also includes a range of working-age and other benefits; it is not identical to State Pension expenditure.
             </p>
           </div>
         </div>
