@@ -62,7 +62,7 @@ export const SectorGrowthLineGraph: React.FC = () => {
   const plotHeight = svgHeight - marginTop - marginBottom;
 
   // Max values for scaling
-  const maxAbsoluteVal = 450; // official COFOG social protection reaches £387.2bn
+  const maxAbsoluteVal = 450; // official COFOG social protection reaches £386.3bn
   const maxIndexedVal = 250;  // max 250% (indexed base 100%)
   const minIndexedVal = 80;
 

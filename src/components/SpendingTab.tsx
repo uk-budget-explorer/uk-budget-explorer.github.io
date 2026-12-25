@@ -54,7 +54,7 @@ export const SpendingTab: React.FC<SpendingTabProps> = ({ selectedItem, setSelec
             UK Spending by Function · Treasury expenditure on services
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-            These ten functions are HM Treasury's official 2024/25 categories, reported to one decimal place. They sum to £1,167.6bn before EU transactions; the Treasury expenditure-on-services total is £1,166.3bn and TME is £1,290.6bn. ONS TME is £1,290.3bn on its October 2026 vintage. No fabricated programme-level splits are shown.
+            These ten functions are HM Treasury's official 2024/25 categories from Public Spending Statistics November 2026, reported to one decimal place. They sum to £1,166.5bn; the Treasury expenditure-on-services total is £1,166.5bn and TME is £1,290.3bn. ONS TME for 2024/25 is £1,289.9bn on the 22 December 2026 vintage. No fabricated programme-level splits are shown.
           </p>
         </div>
 

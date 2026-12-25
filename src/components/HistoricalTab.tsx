@@ -30,7 +30,7 @@ export const HistoricalTab: React.FC = () => {
             UK Debt, Spending and Borrowing Across 25 Years
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl mt-1">
-            Selected fiscal years between 2000/01 and 2025/26 use ONS October 2026-vintage spending, receipts, borrowing and March debt stock; macroeconomic fields are deliberately excluded pending separate verification. Figures are outturn, not forecasts.
+            Selected fiscal years between 2000/01 and 2025/26 use ONS December 2026-vintage spending, receipts, borrowing and March debt stock (public sector finances, released 22 December 2026); macroeconomic fields are deliberately excluded pending separate verification. Figures are outturn, not forecasts.
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export const HistoricalTab: React.FC = () => {
 
           <div className="text-xs text-slate-400 bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 shrink-0">
             <div>ONS public sector finance outturn</div>
-            <div>Data vintage: October 2026</div>
+            <div>Data vintage: December 2026</div>
           </div>
         </div>
       </div>

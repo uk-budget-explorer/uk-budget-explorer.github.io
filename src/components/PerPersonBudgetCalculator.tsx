@@ -25,7 +25,7 @@ export const PerPersonBudgetCalculator: React.FC = () => {
   // Demographic divisor:
   // - resident: 69.2563 Million UK population
   // - taxpayer: 38.6 million estimated Income Tax payers
-  // - household: 28.6 Million UK households
+  // - household: 29.0 Million UK households (ONS Families and households 2025, released 17 April 2026)
   const totalSpending = UK_FISCAL_TOTALS.totalSpending * 1_000_000_000; // in £
 
   let divisor = UK_FISCAL_TOTALS.population * 1_000_000; // 69.3m
@@ -34,7 +34,7 @@ export const PerPersonBudgetCalculator: React.FC = () => {
     divisor = UK_FISCAL_TOTALS.taxPayingAdults * 1_000_000; // 38.6m
     perspectiveLabel = 'Per Income Tax Payer';
   } else if (perspective === 'household') {
-    divisor = 28_600_000; // 28.6m households
+    divisor = 29_000_000; // 29.0m households
     perspectiveLabel = 'Per UK Household';
   }
 
@@ -126,7 +126,7 @@ export const PerPersonBudgetCalculator: React.FC = () => {
                 }`}
               >
                 <span>Per UK Household</span>
-                <span className="font-mono text-[11px] opacity-80">28.6m homes</span>
+                <span className="font-mono text-[11px] opacity-80">29.0m homes</span>
               </button>
             </div>
           </div>
@@ -219,11 +219,12 @@ export const PerPersonBudgetCalculator: React.FC = () => {
       </div>
 
       <p className="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-xs text-amber-100 leading-relaxed">
-        Treasury's ten expenditure functions total £1,167.6bn before EU transactions in 2024/25,
+        Treasury's ten expenditure functions total £1,166.5bn in 2024/25 on Public Spending Statistics November 2026,
         whereas the ONS Total Managed Expenditure measure used for the headline per-person figure is
-        £1,290.348bn. The distinction reflects expenditure-on-services versus TME, accounting adjustments
+        £1,289.869bn on the 22 December 2026 vintage. The distinction reflects expenditure-on-services versus TME, accounting adjustments
         and data vintages. The function cards do not purport to allocate every pound of TME.
         Per-person values are arithmetical averages, not entitlements or actual individual usage.
+        Household illustrations use ONS Families and households 2025, released 17 April 2026.
       </p>
       {/* Itemized Sector Split Table / Cards */}
       <div className="space-y-4">
