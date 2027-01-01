@@ -33,7 +33,7 @@ export const RevenueTab: React.FC = () => {
     <div className="space-y-6 animate-fadeIn">
       {/* Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl">
-        <div className="space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20">
             <Coins className="w-3.5 h-3.5" />
             HMRC Tax Revenues · 2024/25 Outturn
@@ -47,7 +47,7 @@ export const RevenueTab: React.FC = () => {
         </div>
 
         {/* Total Receipts Pill */}
-        <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-left md:text-right shrink-0">
+        <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-left md:text-right shrink-0 md:max-w-sm">
           <div className="text-xs text-slate-400 font-medium">Total HMRC Revenue</div>
           <div className="text-2xl font-black text-emerald-400">£{HMRC_REVENUE_TOTAL_2024_25.toFixed(1)}bn</div>
           <div className="text-[11px] text-slate-500">HMRC 2025/26 Trust Statement · restated 2024/25</div>

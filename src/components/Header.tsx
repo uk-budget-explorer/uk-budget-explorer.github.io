@@ -13,25 +13,25 @@ import {
 } from 'lucide-react';
 import { UK_FISCAL_TOTALS } from '../data/ukBudgetData';
 import { DebtInterestTicker } from './DebtInterestTicker';
+import { TAB_PATHS, type TabType } from '../seo/pages';
 
-export type TabType = 'overview' | 'yearly_splits' | 'g20' | 'per_person' | 'spending' | 'revenue' | 'simulator' | 'historical';
+export type { TabType };
 
 interface HeaderProps {
   activeTab: TabType;
-  setActiveTab: (tab: TabType) => void;
   onOpenAbout: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenAbout }) => {
+export const Header: React.FC<HeaderProps> = ({ activeTab, onOpenAbout }) => {
   const tabs = [
-    { id: 'overview', label: 'Overview & Flow', icon: Landmark, badge: 'Summary' },
-    { id: 'yearly_splits', label: 'Yearly Splits', icon: BarChart3, badge: 'Interactive' },
-    { id: 'per_person', label: 'Per Person Budget', icon: Users, badge: `£${(UK_FISCAL_TOTALS.totalSpending * 1000 / UK_FISCAL_TOTALS.population / 1000).toFixed(1)}k/ea` },
-    { id: 'g20', label: 'G20 Comparison', icon: Globe2, badge: 'Debt & Spend' },
-    { id: 'spending', label: 'Public Spending', icon: PieChart, badge: '£1.29T' },
-    { id: 'revenue', label: 'Tax Receipts', icon: Coins, badge: '£1.14T' },
-    { id: 'simulator', label: 'Chancellor Simulator', icon: Sliders, badge: 'Interactive' },
-    { id: 'historical', label: 'Historical Trends', icon: LineChart, badge: '2000–2026' },
+    { id: 'overview' as const, label: 'Overview & Flow', icon: Landmark, badge: 'Summary' },
+    { id: 'yearly_splits' as const, label: 'Yearly Splits', icon: BarChart3, badge: 'Interactive' },
+    { id: 'per_person' as const, label: 'Per Person Budget', icon: Users, badge: `£${(UK_FISCAL_TOTALS.totalSpending * 1000 / UK_FISCAL_TOTALS.population / 1000).toFixed(1)}k/ea` },
+    { id: 'g20' as const, label: 'G20 Comparison', icon: Globe2, badge: 'Debt & Spend' },
+    { id: 'spending' as const, label: 'Public Spending', icon: PieChart, badge: '£1.29T' },
+    { id: 'revenue' as const, label: 'Tax Receipts', icon: Coins, badge: '£1.14T' },
+    { id: 'simulator' as const, label: 'Chancellor Simulator', icon: Sliders, badge: 'Interactive' },
+    { id: 'historical' as const, label: 'Historical Trends', icon: LineChart, badge: '2000–2026' },
   ];
 
   return (
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenA
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-3.5">
           {/* Logo / Title */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('overview')}>
+          <a href="/" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-amber-500 p-0.5 shadow-lg shadow-blue-500/20">
               <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
                 <span className="text-xl">🇬🇧</span>
@@ -75,9 +75,9 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenA
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5">
+                <p className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5">
                   UK National Budget Explorer
-                </h1>
+                </p>
                 <span className="text-[10px] uppercase font-semibold tracking-wider bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/20">
                   Official data
                 </span>
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenA
                 Independent explorer of UK public finances, spending & policy scenarios
               </p>
             </div>
-          </div>
+          </a>
 
           {/* Quick Action Badge */}
           <div className="flex items-center gap-2">
@@ -104,14 +104,15 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenA
         </div>
 
         {/* Tab Navigation Bar */}
-        <nav className="flex space-x-1 overflow-x-auto pb-2 scrollbar-none border-t border-slate-800/80 pt-2">
+        <nav aria-label="Public finance tools" className="flex space-x-1 overflow-x-auto pb-2 scrollbar-none border-t border-slate-800/80 pt-2">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <a
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as TabType)}
+                href={TAB_PATHS[tab.id]}
+                aria-current={isActive ? 'page' : undefined}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-150 ${isActive
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -129,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenA
                     {tab.badge}
                   </span>
                 )}
-              </button>
+              </a>
             );
           })}
         </nav>

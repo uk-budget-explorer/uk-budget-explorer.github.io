@@ -3,6 +3,13 @@ export default {
   content: [
     "./index.html",
     "./national-debt/index.html",
+    "./yearly-splits/index.html",
+    "./per-person/index.html",
+    "./g20-comparison/index.html",
+    "./public-spending/index.html",
+    "./tax-receipts/index.html",
+    "./chancellor-simulator/index.html",
+    "./historical-trends/index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {

@@ -42,6 +42,8 @@ jobs:
           grep -q 'UK National Debt Calculator' dist/national-debt/index.html
           grep -q 'https://ukbudgetexplorer.co.uk/national-debt/' dist/sitemap.xml
           grep -q 'national-debt/' dist/index.html || grep -q 'national-debt/' dist/assets/*.js
+          test -s dist/og-share.png
+          node scripts/verify-seo.mjs
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

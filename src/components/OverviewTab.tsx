@@ -20,15 +20,14 @@ import {
   SpendingItem
 } from '../data/ukBudgetData';
 import { IconHelper } from './IconHelper';
-import { TabType } from './Header';
 import { DebtInterestTicker } from './DebtInterestTicker';
+import { HOME_PAGE } from '../seo/pages';
 
 interface OverviewTabProps {
-  setActiveTab: (tab: TabType) => void;
   onSelectSpendingItem: (item: SpendingItem) => void;
 }
 
-export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelectSpendingItem }) => {
+export const OverviewTab: React.FC<OverviewTabProps> = ({ onSelectSpendingItem }) => {
   const [hoveredSector, setHoveredSector] = useState<string | null>(null);
   const incomeTaxAndNicShare = UK_REVENUE_DATA
     .filter(item => item.id === 'income-tax' || item.id === 'nics')
@@ -44,36 +43,34 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
             <Sparkles className="w-3.5 h-3.5 text-blue-400" />
             Official UK Fiscal Year 2024/25 Overview
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            How the United Kingdom Raises and Spends Public Money
-          </h2>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            {HOME_PAGE.h1}
+          </h1>
           <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-            The UK raises public revenue to help fund
-            the National Health Service, State Pensions, Defence, Schools, and infrastructure.
-            Explore public debt, borrowing, revenue and spending by function.
+            {HOME_PAGE.intro}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              onClick={() => setActiveTab('per_person')}
+            <a
+              href="/per-person/"
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm transition-all shadow-md shadow-emerald-600/30 flex items-center gap-2"
             >
               <span>👥 Per Person Budget</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setActiveTab('g20')}
+            </a>
+            <a
+              href="/g20-comparison/"
               className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm transition-all shadow-md shadow-indigo-600/30 flex items-center gap-2"
             >
               <span>🇬🇧 G20 Comparison</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('yearly_splits')}
+            </a>
+            <a
+              href="/yearly-splits/"
               className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs sm:text-sm transition-all shadow-md shadow-blue-600/30 flex items-center gap-2"
             >
               <BarChart3 className="w-4 h-4" />
               <span>Yearly Split Graphs</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -270,12 +267,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
                 <span>{item.name.split('(')[0]}: <strong>£{item.amount.toFixed(0)}bn</strong> ({item.percentage}%)</span>
               </button>
             ))}
-            <button
-              onClick={() => setActiveTab('spending')}
+            <a
+              href="/public-spending/"
               className="text-blue-400 hover:text-blue-300 ml-auto font-medium"
             >
               View all {UK_SPENDING_DATA.length} sectors →
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -287,13 +284,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ setActiveTab, onSelect
             <h3 className="text-lg font-bold text-white">Major Public Spending Categories</h3>
             <p className="text-xs text-slate-400">Illustrative sector cards: detailed categories still being reconciled</p>
           </div>
-          <button
-            onClick={() => setActiveTab('spending')}
+          <a
+            href="/public-spending/"
             className="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1"
           >
             <span>Full Breakdown</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
