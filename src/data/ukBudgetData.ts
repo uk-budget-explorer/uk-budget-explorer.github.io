@@ -250,6 +250,31 @@ export const YEARLY_SPENDING_SPLITS: YearlySpendingSplit[] = [
   { year: '2024/25', welfare: 386.3, health: 242.4, debtInterest: 125.1, education: 122.9, defence: 63.7, otherServices: 226.1, totalSpending: 1166.5 }
 ];
 
+/** HM Treasury Public Spending Statistics November 2026, Table 9b, row
+ *  "Public sector expenditure on services", published 18 November 2026.
+ *  Values are expenditure on services as a percentage of GDP, matching the
+ *  Treasury TES totals shown in the yearly spending modal. Not Total Managed
+ *  Expenditure as a percentage of GDP. Chart years 2010/11–2024/25 only.
+ *  Source: https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026
+ *  Workbook: https://assets.publishing.service.gov.uk/media/6af4752ba4004bdbe54e5500/PSS_Nov_2026_TES.xlsx */
+export const TES_PERCENT_OF_GDP: Record<string, number> = {
+  '2010/11': 41.4,
+  '2011/12': 40.3,
+  '2012/13': 39.2,
+  '2013/14': 38.1,
+  '2014/15': 37.3,
+  '2015/16': 37.0,
+  '2016/17': 35.8,
+  '2017/18': 35.4,
+  '2018/19': 35.1,
+  '2019/20': 35.2,
+  '2020/21': 47.8,
+  '2021/22': 39.8,
+  '2022/23': 40.7,
+  '2023/24': 39.8,
+  '2024/25': 39.5,
+};
+
 // Consecutive 10-year dataset (2014/15 to 2024/25) for Sector Growth X/Y Line Graph
 export const TEN_YEAR_SECTOR_DATA = YEARLY_SPENDING_SPLITS.filter(item => 
   ['2014/15', '2015/16', '2016/17', '2017/18', '2018/19', '2019/20', '2020/21', '2021/22', '2022/23', '2023/24', '2024/25'].includes(item.year)

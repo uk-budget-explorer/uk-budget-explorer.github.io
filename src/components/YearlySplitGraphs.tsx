@@ -21,7 +21,8 @@ import {
   YEARLY_REVENUE_SPLITS, 
   YearlySpendingSplit, 
   YearlyRevenueSplit,
-  UK_FISCAL_TOTALS
+  UK_FISCAL_TOTALS,
+  TES_PERCENT_OF_GDP
 } from '../data/ukBudgetData';
 import { SectorGrowthLineGraph } from './SectorGrowthLineGraph';
 
@@ -68,6 +69,7 @@ export const YearlySplitGraphs: React.FC = () => {
   const activeTotal = splitMode === 'spending' 
     ? currentSpendingYear.totalSpending 
     : currentRevenueYear.totalReceiptsAndBorrowing;
+  const tesPercentOfGdp = TES_PERCENT_OF_GDP[currentSpendingYear.year];
 
   const handleBarClick = (index: number) => {
     setSelectedYearIndex(index);
@@ -574,14 +576,16 @@ export const YearlySplitGraphs: React.FC = () => {
                   <span className="font-bold text-white block">UK Fiscal Context:</span>
                   <span className="text-slate-400">
                     In {activeYearData.year}, total public finance commitments stood at £{activeTotal.toFixed(1)}bn. 
-                    {splitMode === 'spending' && activeYearData.year.includes('2020/21') && ' Marked the historic COVID-19 pandemic surge with £313bn emergency borrowing.'}
-                    {splitMode === 'spending' && activeYearData.year.includes('2022/23') && ' Marked peak 40-year inflation spike driving debt interest payments to record £111.8bn.'}
+                    {splitMode === 'spending' && activeYearData.year.includes('2020/21') && ' Marked the historic COVID-19 pandemic surge, with public sector net borrowing of £310.842bn.'}
+                    {splitMode === 'spending' && activeYearData.year.includes('2022/23') && ' Marked the inflation spike. Treasury public sector debt interest that year was £129.1bn.'}
                   </span>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="text-[10px] text-slate-500 uppercase block">Share of GDP</span>
-                  <span className="text-base font-bold text-blue-400 font-mono">~44.3%</span>
-                </div>
+                {splitMode === 'spending' && tesPercentOfGdp != null && (
+                  <div className="text-right shrink-0 max-w-[11rem]">
+                    <span className="text-[10px] text-slate-500 uppercase block leading-tight">Expenditure on services as % of GDP</span>
+                    <span className="text-base font-bold text-blue-400 font-mono">{tesPercentOfGdp.toFixed(1)}%</span>
+                  </div>
+                )}
               </div>
             </div>
 
