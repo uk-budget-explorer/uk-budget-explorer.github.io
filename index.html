@@ -1,30 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UK National Debt Calculator &amp; Interest Counter | Budget Explorer</title>
-    <meta name="description" content="Explore the UK national debt calculator and illustrated debt-interest counter: published ONS debt, OBR forecast interest per second, and UK spending, taxes and budget charts. Clearly dated sources." />
+    <title>UK Budget Explorer: Spending, Tax and Public Money</title>
+    <meta name="description" content="See how the UK raises and spends public money. Explore the budget overview, tax receipts, public spending, per-person figures, G20 comparisons and trends." />
     <link rel="canonical" href="https://ukbudgetexplorer.co.uk/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="UK National Debt Calculator &amp; Interest Counter | Budget Explorer" />
-    <meta property="og:description" content="See published UK national debt and an illustrated OBR-based debt interest counter alongside spending and tax charts. Dated official sources; not real-time debt." />
+    <meta property="og:site_name" content="UK Budget Explorer" />
+    <meta property="og:title" content="UK Budget Explorer: Spending, Tax and Public Money" />
+    <meta property="og:description" content="See how the UK raises and spends public money. Explore the budget overview, tax receipts, public spending, per-person figures, G20 comparisons and trends." />
     <meta property="og:url" content="https://ukbudgetexplorer.co.uk/" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="UK National Debt Calculator &amp; Interest Counter | Budget Explorer" />
-    <meta name="twitter:description" content="Published UK debt statistics and an illustrative debt-interest-per-second counter, with dated ONS and OBR sources." />
+    <meta property="og:image" content="https://ukbudgetexplorer.co.uk/og-share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UK Budget Explorer — Where your taxes go, in real numbers" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UK Budget Explorer: Spending, Tax and Public Money" />
+    <meta name="twitter:description" content="See how the UK raises and spends public money. Explore the budget overview, tax receipts, public spending, per-person figures, G20 comparisons and trends." />
+    <meta name="twitter:image" content="https://ukbudgetexplorer.co.uk/og-share.png" />
+    <meta name="twitter:image:alt" content="UK Budget Explorer — Where your taxes go, in real numbers" />
     <meta name="robots" content="index,follow" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "UK Budget Explorer — National Debt and Interest Calculator",
+      "name": "UK Budget Explorer",
       "url": "https://ukbudgetexplorer.co.uk/",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Any",
       "isAccessibleForFree": true,
-      "description": "Interactive independent UK public-finance explorer showing published public sector net debt and an illustrative OBR forecast-based debt interest counter, plus spending, tax and historical comparisons.",
+      "description": "Independent UK public-finance explorer covering the budget overview, public spending, tax receipts, per-person figures, G20 comparisons and historical trends.",
       "inLanguage": "en-GB",
       "publisher": {"@type": "Organization", "name": "UK Budget Explorer"}
     }
@@ -60,8 +68,28 @@
   </script>
 </head>
   <body class="bg-slate-950 text-slate-100 antialiased font-sans selection:bg-blue-600 selection:text-white min-h-screen">
-    <div id="root"></div>
+    <div id="root">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <p><a class="text-lg font-bold text-white hover:text-blue-300" href="/">UK Budget Explorer</a></p>
+        <nav aria-label="Public finance tools" class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <a class="text-blue-300 hover:underline" href="/" aria-current="page">Overview</a>
+          <a class="text-blue-300 hover:underline" href="/yearly-splits/">Yearly Splits</a>
+          <a class="text-blue-300 hover:underline" href="/per-person/">Per Person Budget</a>
+          <a class="text-blue-300 hover:underline" href="/g20-comparison/">G20 Comparison</a>
+          <a class="text-blue-300 hover:underline" href="/public-spending/">Public Spending</a>
+          <a class="text-blue-300 hover:underline" href="/tax-receipts/">Tax Receipts</a>
+          <a class="text-blue-300 hover:underline" href="/chancellor-simulator/">Chancellor Simulator</a>
+          <a class="text-blue-300 hover:underline" href="/historical-trends/">Historical Trends</a>
+          <a class="text-blue-300 hover:underline" href="/national-debt/">National Debt Calculator</a>
+        </nav>
+        <section class="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 sm:p-8">
+          <p class="text-xs uppercase tracking-wide text-blue-300 font-semibold">Independent UK public-finance explorer · Published data</p>
+          <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white">How the United Kingdom raises and spends public money</h1>
+          <p class="mt-3 text-sm sm:text-base text-slate-200 max-w-3xl leading-relaxed">UK Budget Explorer is an independent guide to how the United Kingdom raises and spends public money. The homepage gives an overview of receipts, spending and borrowing, with links to each tool. Dedicated pages cover public spending by function, tax receipts, the budget per person, comparisons with other G20 countries, published Budget measures, yearly spending and tax splits, and historical trends. A separate page explains published national debt and an illustrative interest counter. Each tool uses dated official sources named on the site. Figures may be revised. This website is educational information and is not an official government service.</p>
+        </section>
+        <p class="rounded-xl border border-slate-700 p-5 text-slate-300">Loading the interactive UK Budget Explorer…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

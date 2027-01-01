@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Header, TabType } from './components/Header';
+import React, { useState } from 'react';
+import { Header } from './components/Header';
 import { OverviewTab } from './components/OverviewTab';
 import { YearlySplitGraphs } from './components/YearlySplitGraphs';
 import { G20ComparisonTab } from './components/G20ComparisonTab';
@@ -10,15 +10,15 @@ import { ChancellorSimulatorTab } from './components/ChancellorSimulatorTab';
 import { HistoricalTab } from './components/HistoricalTab';
 import { SpendingDetailModal } from './components/SpendingDetailModal';
 import { AboutModal } from './components/AboutModal';
+import { PageIntro } from './components/PageIntro';
 import { SpendingItem } from './data/ukBudgetData';
 import { ExternalLink } from 'lucide-react';
 import { ConsentBanner } from './components/ConsentBanner';
-import { trackEvent } from "./utils/analytics";
+import { pageFromTab, tabFromPath } from './seo/pages';
 
 export const App: React.FC = () => {
-  // Import GA tracking and consent banner
-  // We'll add imports at top separately
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const activeTab = tabFromPath(window.location.pathname);
+  const toolPage = pageFromTab(activeTab);
   const [selectedSpendingItem, setSelectedSpendingItem] = useState<SpendingItem | null>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
 
@@ -31,13 +31,12 @@ export const App: React.FC = () => {
       {/* Top sticky navigation bar with real-time ticker */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
         onOpenAbout={() => setIsAboutOpen(true)}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div role="note" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div role="note" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
           <span className="font-semibold text-slate-100">Financial data last reviewed: 25 December 2026</span>
           <span className="hidden sm:inline text-slate-600" aria-hidden="true">|</span>
           <span>Figures use the source release dates and financial periods shown in each section; official statistics may be revised.</span>
@@ -45,9 +44,11 @@ export const App: React.FC = () => {
             Methodology &amp; sources
           </button>
         </div>
+
+        {toolPage && <PageIntro h1={toolPage.h1} intro={toolPage.intro} />}
+
         {activeTab === 'overview' && (
           <OverviewTab
-            setActiveTab={setActiveTab}
             onSelectSpendingItem={handleSelectSpendingItem}
           />
         )}

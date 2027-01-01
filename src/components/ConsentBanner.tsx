@@ -32,7 +32,11 @@ export const ConsentBanner: React.FC = () => {
       document.head.appendChild(g);
     })();
     (window as any).dataLayer = (window as any).dataLayer || [];
-    (window as any).gtag = (...args: any[]) => (window as any).dataLayer.push(args);
+    // gtag.js ignores ordinary arrays. It expects the Arguments object from a
+    // classic function, matching Google's snippet: dataLayer.push(arguments).
+    (window as any).gtag = function gtag() {
+      (window as any).dataLayer.push(arguments);
+    };
     (window as any)['ga-disable-G-8SP4GE7VJW'] = false;
     (window as any).gtag('js', new Date());
     (window as any).gtag('config', 'G-8SP4GE7VJW', { anonymize_ip: true });
