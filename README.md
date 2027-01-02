@@ -63,7 +63,7 @@ An interactive, high-fidelity public finances dashboard and policy simulator for
   - 2000/01 Dot-com Budget Surplus
   - 2008/09 Global Financial Crisis & Bank Bailouts
   - 2010–2015 Austerity Program
-  - 2020/21 COVID-19 Pandemic Furlough & £313bn Borrowing Peak
+  - 2020/21 COVID-19 pandemic: ONS public sector net borrowing £310.842bn (series DZLS, public sector finances released 22 December 2026)
   - 2022–2024 Energy Price Guarantee & Inflation Gilt Yield Spikes
 
 ---

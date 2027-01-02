@@ -12,7 +12,9 @@ vm.runInNewContext(output, sandbox, { timeout: 5000 });
 const {
   UK_FISCAL_TOTALS, UK_SPENDING_DATA, UK_REVENUE_DATA, HMRC_REVENUE_TOTAL_2024_25, HMRC_REVENUE_TOTAL_2025_26,
   LATEST_ONS_NET_DEBT, DEBT_INTEREST_METRICS, estimateDebtWithInterest,
-  UK_HISTORICAL_DATA, YEARLY_SPENDING_SPLITS, YEARLY_REVENUE_SPLITS
+  UK_HISTORICAL_DATA, YEARLY_SPENDING_SPLITS, YEARLY_REVENUE_SPLITS,
+  TES_PERCENT_OF_GDP, UK_MIDYEAR_POPULATION_MILLIONS, midYearPopulationMillionsForFiscalYear,
+  OBR_INTEREST_FORECAST_END, OBR_INTEREST_FORECAST_END_LABEL, isObrInterestForecastExpired
 } = sandbox.exports;
 
 const close = (actual, expected, tolerance=0.001) =>
@@ -128,3 +130,87 @@ for (const row of g20) {
 console.log('PASS: IMF G20 national-member count, unique country identifiers and fiscal-balance arithmetic. IMF source-by-source comparison remains an editorial check.');
 
 console.log('PASS: ONS/OBR/HMT/HMRC reconciliations, 15 annual Treasury category splits, historical outturns and demographics.');
+
+// Review regressions for PR #3: modal figures, historical charts, population basis,
+// forecast-period expiry, README source note, and layout-sensitive source checks.
+const expectedTesPercent = {
+  '2010/11': 41.4, '2011/12': 40.3, '2012/13': 39.2, '2013/14': 38.1, '2014/15': 37.3,
+  '2015/16': 37.0, '2016/17': 35.8, '2017/18': 35.4, '2018/19': 35.1, '2019/20': 35.2,
+  '2020/21': 47.8, '2021/22': 39.8, '2022/23': 40.7, '2023/24': 39.8, '2024/25': 39.5
+};
+assert.deepEqual(Object.keys(TES_PERCENT_OF_GDP), Object.keys(expectedTesPercent));
+for (const [year, value] of Object.entries(expectedTesPercent)) {
+  close(TES_PERCENT_OF_GDP[year], value);
+}
+
+const expectedPopulationMillions = {
+  2010: 62.7595, 2011: 63.2851, 2012: 63.7105, 2013: 64.1382, 2014: 64.6187,
+  2015: 65.0870, 2016: 65.6058, 2017: 65.9643, 2018: 66.2867, 2019: 66.6275,
+  2020: 66.7399, 2021: 66.9780, 2022: 67.6800, 2023: 68.5880, 2024: 69.2563
+};
+for (const row of YEARLY_SPENDING_SPLITS) {
+  const startYear = Number(row.year.slice(0, 4));
+  close(midYearPopulationMillionsForFiscalYear(row.year), expectedPopulationMillions[startYear]);
+  close(UK_MIDYEAR_POPULATION_MILLIONS[startYear], expectedPopulationMillions[startYear]);
+}
+close(UK_MIDYEAR_POPULATION_MILLIONS[2024], UK_FISCAL_TOTALS.population);
+assert.equal(UK_MIDYEAR_POPULATION_MILLIONS[2025], undefined, 'Do not refresh historical modal populations to mid-2025');
+assert.equal(Math.round(YEARLY_SPENDING_SPLITS[0].welfare * 1000 / midYearPopulationMillionsForFiscalYear('2010/11')), 3671);
+assert.equal(Math.round(YEARLY_SPENDING_SPLITS[YEARLY_SPENDING_SPLITS.length - 1].welfare * 1000 / midYearPopulationMillionsForFiscalYear('2024/25')), 5578);
+
+const surplusYears = UK_HISTORICAL_DATA.filter(row => row.borrowing < 0);
+assert.equal(surplusYears.length, 1, 'Only 2000/01 is a surplus year in the selected historical series');
+assert.equal(surplusYears[0].year, '2000/01');
+close(surplusYears[0].borrowing, -16.322);
+close(UK_HISTORICAL_DATA.find(row => row.year === '2020/21').borrowing, 310.842);
+assert.ok(UK_HISTORICAL_DATA.every(row => Number.isFinite(row.receipts) && row.receipts > 0),
+  'Historical receipts series must be present for the Spending vs Tax chart');
+close(UK_HISTORICAL_DATA[0].receipts, 406.437);
+close(UK_HISTORICAL_DATA.find(row => row.year === '2024/25').receipts, 1139.286);
+
+assert.equal(OBR_INTEREST_FORECAST_END, Date.parse('2027-04-01T00:00:00+01:00'));
+assert.equal(OBR_INTEREST_FORECAST_END_LABEL, '31 March 2027');
+assert.equal(isObrInterestForecastExpired(OBR_INTEREST_FORECAST_END - 1000), false);
+assert.equal(isObrInterestForecastExpired(OBR_INTEREST_FORECAST_END), true);
+close(estimateDebtWithInterest(OBR_INTEREST_FORECAST_END + 86_400_000).interest,
+  estimateDebtWithInterest(OBR_INTEREST_FORECAST_END).interest);
+close(DEBT_INTEREST_METRICS.annualAmount, 123900000000);
+close(DEBT_INTEREST_METRICS.perSecond, 3928.843226788432, 0.0000001);
+
+const modalSource = fs.readFileSync('src/components/YearlySplitGraphs.tsx', 'utf8');
+assert.match(modalSource, /Expenditure on services as % of GDP/);
+assert.match(modalSource, /public sector net borrowing of £310\.842bn/);
+assert.match(modalSource, /Treasury public sector debt interest that year was £129\.1bn/);
+assert.match(modalSource, /midYearPopulationMillionsForFiscalYear/);
+assert.match(modalSource, /series UKPOP, released 26 November 2026/);
+assert.match(modalSource, /aria-label="Close enlarged breakdown"/);
+assert.match(modalSource, /aria-label="Previous Year"/);
+assert.match(modalSource, /aria-label="Next Year"/);
+assert.doesNotMatch(modalSource, /~44\.3%/);
+assert.doesNotMatch(modalSource, /£313bn emergency borrowing/);
+assert.doesNotMatch(modalSource, /£111\.8bn/);
+assert.doesNotMatch(modalSource, /UK_FISCAL_TOTALS\.population/);
+
+const historicalSource = fs.readFileSync('src/components/HistoricalTab.tsx', 'utf8');
+assert.match(historicalSource, /item\.receipts/);
+assert.match(historicalSource, /Receipts \(ONS current receipts\)/);
+assert.match(historicalSource, /item\.borrowing < 0/);
+assert.match(historicalSource, /negative borrowing/);
+assert.doesNotMatch(historicalSource, /Math\.max\(0, item\.borrowing\)/);
+
+const tickerSource = fs.readFileSync('src/components/DebtInterestTicker.tsx', 'utf8');
+assert.match(tickerSource, /OBR_INTEREST_FORECAST_END/);
+assert.match(tickerSource, /Illustration ended/);
+assert.match(tickerSource, /31 March 2027|OBR_INTEREST_FORECAST_END_LABEL/);
+assert.match(tickerSource, /isObrInterestForecastExpired/);
+
+const readme = fs.readFileSync('README.md', 'utf8');
+assert.match(readme, /£310\.842bn/);
+assert.match(readme, /DZLS/);
+assert.match(readme, /22 December 2026/);
+assert.doesNotMatch(readme, /£313bn/);
+
+const css = fs.readFileSync('src/index.css', 'utf8');
+assert.match(css, /overflow-x:\s*clip/);
+
+console.log('PASS: modal GDP shares, historical notes, year-specific UKPOP per-person basis, surplus borrowing axis, receipts series, forecast-period expiry, README DZLS note and overflow guards.');
