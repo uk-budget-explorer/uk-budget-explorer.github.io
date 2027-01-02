@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Activity, Clock, Coins, Flame, TrendingUp } from 'lucide-react';
-import { DEBT_INTEREST_METRICS, LATEST_ONS_NET_DEBT } from '../data/ukBudgetData';
+import {
+  DEBT_INTEREST_METRICS,
+  LATEST_ONS_NET_DEBT,
+  OBR_INTEREST_FORECAST_END,
+  OBR_INTEREST_FORECAST_END_LABEL,
+  isObrInterestForecastExpired
+} from '../data/ukBudgetData';
 
 interface DebtInterestTickerProps {
   variant?: 'full' | 'compact' | 'mini';
@@ -11,15 +17,18 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
   const [sessionInterest, setSessionInterest] = useState<number>(0);
   const [todayInterest, setTodayInterest] = useState<number>(0);
   const [cumulativeIllustratedInterest, setCumulativeIllustratedInterest] = useState<number>(0);
+  const [forecastExpired, setForecastExpired] = useState<boolean>(isObrInterestForecastExpired(Date.now()));
 
   useEffect(() => {
     const updateInterest = () => {
       const now = Date.now();
-      const elapsedSeconds = Math.max(0, (now - startTimeRef.current) / 1000);
+      const expired = isObrInterestForecastExpired(now);
+      setForecastExpired(expired);
+      const effectiveNow = Math.min(now, OBR_INTEREST_FORECAST_END);
+      const elapsedSeconds = Math.max(0, (effectiveNow - startTimeRef.current) / 1000);
       setSessionInterest(elapsedSeconds * DEBT_INTEREST_METRICS.perSecond);
       // Indicative accrued interest from the end-November ONS snapshot, not a live debt stock.
-      const forecastEnd = Date.parse('2027-04-01T00:00:00+01:00');
-      const interestSeconds = Math.max(0, Math.min(now, forecastEnd) - LATEST_ONS_NET_DEBT.interestStart) / 1000;
+      const interestSeconds = Math.max(0, effectiveNow - LATEST_ONS_NET_DEBT.interestStart) / 1000;
       setCumulativeIllustratedInterest(interestSeconds * DEBT_INTEREST_METRICS.perSecond);
 
       // Reconstruct London midnight, including BST/GMT changes. Never use the visitor's time zone.
@@ -33,7 +42,8 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
       }).formatToParts(new Date(utcMidnight)).find(p => p.type === 'timeZoneName')?.value || 'GMT';
       const match = offset.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
       const offsetMs = match ? (match[1] === '+' ? 1 : -1) * (Number(match[2]) * 60 + Number(match[3] || 0)) * 60000 : 0;
-      setTodayInterest(Math.max(0, (now - (utcMidnight - offsetMs)) / 1000) * DEBT_INTEREST_METRICS.perSecond);
+      const todayEnd = Math.min(now, OBR_INTEREST_FORECAST_END);
+      setTodayInterest(expired ? 0 : Math.max(0, (todayEnd - (utcMidnight - offsetMs)) / 1000) * DEBT_INTEREST_METRICS.perSecond);
     };
     updateInterest();
     const timer = setInterval(updateInterest, 100);
@@ -52,13 +62,14 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
   // Mini variant for sticky header
   if (variant === 'mini') {
     return (
-      <div className="flex items-center gap-x-2 gap-y-1 flex-wrap px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-xs font-mono">
-        <span className="flex h-2 w-2 relative">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+      <div className="flex items-center gap-x-2 gap-y-1 flex-wrap max-w-full min-w-0 px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-xs font-mono">
+        <span className="flex h-2 w-2 relative shrink-0">
+          <span className={`${forecastExpired ? '' : 'animate-ping'} absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75`}></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
         </span>
-        <span className="text-slate-300">ONS net debt ({LATEST_ONS_NET_DEBT.date}) <strong className="text-red-400">£{netDebtBillions}bn</strong></span>
-        <span className="text-slate-300">Illustrated interest since 1 Dec 2026 <strong className="text-amber-400">£{formatPounds(cumulativeIllustratedInterest, 0)}</strong> (OBR average, not live cash flow)</span>
+        <span className="text-slate-300 break-words">ONS net debt ({LATEST_ONS_NET_DEBT.date}) <strong className="text-red-400">£{netDebtBillions}bn</strong></span>
+        <span className="text-slate-300 break-words">Illustrated interest since 1 Dec 2026 <strong className="text-amber-400">£{formatPounds(cumulativeIllustratedInterest, 0)}</strong> (OBR average, not live cash flow)</span>
+        <span className="text-slate-400 break-words">{forecastExpired ? `Illustration ended ${OBR_INTEREST_FORECAST_END_LABEL}` : `Stops ${OBR_INTEREST_FORECAST_END_LABEL}`}</span>
       </div>
     );
   }
@@ -66,24 +77,29 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
   // Compact variant
   if (variant === 'compact') {
     return (
-      <div className="p-4 rounded-xl bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 border border-red-900/40 shadow-lg flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="p-4 rounded-xl bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 border border-red-900/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5 animate-pulse text-red-500" />
+            <Flame className={`w-5 h-5 text-red-500 ${forecastExpired ? '' : 'animate-pulse'}`} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-red-400 flex items-center gap-1.5">
               <span>Estimated Debt Interest Counter</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+              {!forecastExpired && <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>}
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white font-mono mt-0.5">
-              £{formatPounds(todayInterest, 0)} <span className="text-xs font-sans text-slate-400">today so far</span>
+            <div className="text-xl sm:text-2xl font-black text-white font-mono mt-0.5 break-words">
+              £{formatPounds(todayInterest, 0)} <span className="text-xs font-sans text-slate-400">{forecastExpired ? 'forecast period ended' : 'today so far'}</span>
             </div>
+            <p className="text-[11px] text-slate-400 mt-1">
+              {forecastExpired
+                ? `Illustration ended on ${OBR_INTEREST_FORECAST_END_LABEL}, the end of the OBR 2026/27 forecast period.`
+                : `Illustration stops on ${OBR_INTEREST_FORECAST_END_LABEL}, the end of the OBR 2026/27 forecast period.`}
+            </p>
           </div>
         </div>
 
-        <div className="text-right shrink-0">
-          <div className="text-xs text-red-400 font-bold font-mono">
+        <div className="text-left sm:text-right shrink-0">
+          <div className="text-xs text-red-400 font-bold font-mono whitespace-nowrap">
             +£{formatPounds(DEBT_INTEREST_METRICS.perSecond, 2)} / sec
           </div>
           <div className="text-[10px] text-slate-500 font-mono">
@@ -112,19 +128,19 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
                 UK Debt Interest Forecast
               </h3>
               <span className="flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping"></span>
-                Indicative Average
+                {!forecastExpired && <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping"></span>}
+                {forecastExpired ? 'Forecast ended' : 'Indicative Average'}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              The ticker spreads the OBR’s 2026/27 central government debt interest forecast, net of the Asset Purchase Facility, evenly across the year.
+              The ticker spreads the OBR’s 2026/27 central government debt interest forecast, net of the Asset Purchase Facility, evenly across the year. The illustrated counters stop on {OBR_INTEREST_FORECAST_END_LABEL}.
             </p>
           </div>
         </div>
 
         <div className="text-left sm:text-right">
           <span className="text-[11px] text-slate-400 block font-medium">Forecast Average Per Second</span>
-          <span className="text-lg font-extrabold text-red-400 font-mono">
+          <span className="text-lg font-extrabold text-red-400 font-mono whitespace-nowrap">
             +£{DEBT_INTEREST_METRICS.perSecond.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / sec
           </span>
         </div>
@@ -140,7 +156,7 @@ export const DebtInterestTicker: React.FC<DebtInterestTickerProps> = ({ variant 
           <p className="break-words font-mono text-lg font-bold text-amber-400">£{formatPounds(cumulativeIllustratedInterest, 0)}</p>
         </div>
         <p className="text-xs text-slate-300 sm:col-span-2">
-          The debt stock is the published November 2026 snapshot. The moving interest figure uses a uniform daily average derived from the OBR 2026/27 forecast, starting on 1 December 2026 and ending on 31 March 2027. Do not add these figures to estimate current debt: the interest illustration is not real-time cash spending, and other debt movements are excluded.
+          The debt stock is the published November 2026 snapshot. The moving interest figure uses a uniform daily average derived from the OBR 2026/27 forecast, starting on 1 December 2026 and ending on {OBR_INTEREST_FORECAST_END_LABEL}. {forecastExpired ? `The illustration ended on ${OBR_INTEREST_FORECAST_END_LABEL} and is no longer increasing.` : `The illustrated counters stop on ${OBR_INTEREST_FORECAST_END_LABEL}.`} Do not add these figures to estimate current debt: the interest illustration is not real-time cash spending, and other debt movements are excluded.
         </p>
       </div>
 

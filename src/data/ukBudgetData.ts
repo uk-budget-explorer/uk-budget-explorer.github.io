@@ -250,6 +250,64 @@ export const YEARLY_SPENDING_SPLITS: YearlySpendingSplit[] = [
   { year: '2024/25', welfare: 386.3, health: 242.4, debtInterest: 125.1, education: 122.9, defence: 63.7, otherServices: 226.1, totalSpending: 1166.5 }
 ];
 
+/** HM Treasury Public Spending Statistics November 2026, Table 9b, row
+ *  "Public sector expenditure on services", published 18 November 2026.
+ *  Values are expenditure on services as a percentage of GDP, matching the
+ *  Treasury TES totals shown in the yearly spending modal. Not Total Managed
+ *  Expenditure as a percentage of GDP. Chart years 2010/11–2024/25 only.
+ *  Source: https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026
+ *  Workbook: https://assets.publishing.service.gov.uk/media/6af4752ba4004bdbe54e5500/PSS_Nov_2026_TES.xlsx */
+export const TES_PERCENT_OF_GDP: Record<string, number> = {
+  '2010/11': 41.4,
+  '2011/12': 40.3,
+  '2012/13': 39.2,
+  '2013/14': 38.1,
+  '2014/15': 37.3,
+  '2015/16': 37.0,
+  '2016/17': 35.8,
+  '2017/18': 35.4,
+  '2018/19': 35.1,
+  '2019/20': 35.2,
+  '2020/21': 47.8,
+  '2021/22': 39.8,
+  '2022/23': 40.7,
+  '2023/24': 39.8,
+  '2024/25': 39.5,
+};
+
+/** ONS United Kingdom population mid-year estimate, series UKPOP,
+ *  Population estimates time series (pop), released 26 November 2026.
+ *  Values are millions, converted from the published person counts.
+ *  A fiscal year YYYY/YY uses the mid-YYYY estimate, which falls inside that year.
+ *  Chart years 2010/11–2024/25 only; mid-2025 and mid-2026 are not used here.
+ *  Source: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/timeseries/ukpop/pop */
+export const UK_MIDYEAR_POPULATION_MILLIONS: Record<number, number> = {
+  2010: 62.7595, // 62,759,500
+  2011: 63.2851, // 63,285,100
+  2012: 63.7105, // 63,710,500
+  2013: 64.1382, // 64,138,200
+  2014: 64.6187, // 64,618,700
+  2015: 65.0870, // 65,087,000
+  2016: 65.6058, // 65,605,800
+  2017: 65.9643, // 65,964,300
+  2018: 66.2867, // 66,286,700
+  2019: 66.6275, // 66,627,500
+  2020: 66.7399, // 66,739,900
+  2021: 66.9780, // 66,978,000
+  2022: 67.6800, // 67,680,000
+  2023: 68.5880, // 68,588,000
+  2024: 69.2563, // 69,256,300; matches UK_FISCAL_TOTALS.population
+};
+
+export function midYearPopulationMillionsForFiscalYear(fiscalYear: string): number {
+  const startYear = Number(fiscalYear.slice(0, 4));
+  const population = UK_MIDYEAR_POPULATION_MILLIONS[startYear];
+  if (!population) {
+    throw new Error('No ONS UKPOP mid-year population for fiscal year ' + fiscalYear);
+  }
+  return population;
+}
+
 // Consecutive 10-year dataset (2014/15 to 2024/25) for Sector Growth X/Y Line Graph
 export const TEN_YEAR_SECTOR_DATA = YEARLY_SPENDING_SPLITS.filter(item => 
   ['2014/15', '2015/16', '2016/17', '2017/18', '2018/19', '2019/20', '2020/21', '2021/22', '2022/23', '2023/24', '2024/25'].includes(item.year)
@@ -281,7 +339,10 @@ export const LATEST_ONS_NET_DEBT = {
 };
 
 // OBR October 2026 EFO, table 6.17, 2026/27, central government interest net of APF.
+// The illustrated counters start on 1 December 2026 and stop at the end of 2026/27.
 const annualDebtInterest = 123_900_000_000;
+export const OBR_INTEREST_FORECAST_END = Date.parse('2027-04-01T00:00:00+01:00');
+export const OBR_INTEREST_FORECAST_END_LABEL = '31 March 2027';
 export const DEBT_INTEREST_METRICS = {
   annualAmount: annualDebtInterest,
   perSecond: annualDebtInterest / (365 * 24 * 60 * 60),
@@ -290,10 +351,13 @@ export const DEBT_INTEREST_METRICS = {
   perDay: annualDebtInterest / 365,
 };
 
+export function isObrInterestForecastExpired(now: number): boolean {
+  return now >= OBR_INTEREST_FORECAST_END;
+}
+
 // Add forecast interest only within the financial year covered by the forecast.
 export function estimateDebtWithInterest(now: number) {
-  const forecastEnd = Date.parse('2027-04-01T00:00:00+01:00');
-  const elapsedSeconds = Math.max(0, Math.min(now, forecastEnd) - LATEST_ONS_NET_DEBT.interestStart) / 1000;
+  const elapsedSeconds = Math.max(0, Math.min(now, OBR_INTEREST_FORECAST_END) - LATEST_ONS_NET_DEBT.interestStart) / 1000;
   const interest = Math.round(elapsedSeconds * DEBT_INTEREST_METRICS.perSecond);
   return { interest, total: LATEST_ONS_NET_DEBT.amount + interest };
 }

@@ -21,7 +21,8 @@ import {
   YEARLY_REVENUE_SPLITS, 
   YearlySpendingSplit, 
   YearlyRevenueSplit,
-  UK_FISCAL_TOTALS
+  TES_PERCENT_OF_GDP,
+  midYearPopulationMillionsForFiscalYear
 } from '../data/ukBudgetData';
 import { SectorGrowthLineGraph } from './SectorGrowthLineGraph';
 
@@ -68,6 +69,9 @@ export const YearlySplitGraphs: React.FC = () => {
   const activeTotal = splitMode === 'spending' 
     ? currentSpendingYear.totalSpending 
     : currentRevenueYear.totalReceiptsAndBorrowing;
+  const tesPercentOfGdp = TES_PERCENT_OF_GDP[currentSpendingYear.year];
+  const activePopulationMillions = midYearPopulationMillionsForFiscalYear(activeYearData.year);
+  const activePopulationYear = Number(activeYearData.year.slice(0, 4));
 
   const handleBarClick = (index: number) => {
     setSelectedYearIndex(index);
@@ -435,22 +439,22 @@ export const YearlySplitGraphs: React.FC = () => {
       {/* ENLARGED GRAPH MODAL (Triggered when user clicks ANY bar) */}
       {isModalOpen && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn"
           onClick={() => setIsModalOpen(false)}
         >
           <div 
-            className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-scaleUp"
+            className="w-full max-w-4xl min-w-0 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-scaleUp"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header with Navigation */}
-            <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+            <div className="p-3 sm:p-6 border-b border-slate-800 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-slate-950/70">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
                   <BarChart3 className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-bold text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base sm:text-xl font-bold text-white break-words">
                       Enlarged Fiscal Year Breakdown: {activeYearData.year}
                     </h3>
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
@@ -464,12 +468,13 @@ export const YearlySplitGraphs: React.FC = () => {
               </div>
 
               {/* Prev / Next Year & Close */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 <button
                   onClick={handlePrevYear}
                   disabled={selectedYearIndex === 0}
                   className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-300 transition-colors"
                   title="Previous Year"
+                  aria-label="Previous Year"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -478,12 +483,14 @@ export const YearlySplitGraphs: React.FC = () => {
                   disabled={selectedYearIndex === YEARLY_SPENDING_SPLITS.length - 1}
                   className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-300 transition-colors"
                   title="Next Year"
+                  aria-label="Next Year"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors ml-2"
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                  aria-label="Close enlarged breakdown"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -491,7 +498,7 @@ export const YearlySplitGraphs: React.FC = () => {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-6">
+            <div className="p-3 sm:p-6 overflow-y-auto overflow-x-hidden space-y-6">
               {/* Giant Segmented Proportion Bar */}
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-semibold text-slate-300">
@@ -521,11 +528,14 @@ export const YearlySplitGraphs: React.FC = () => {
                 <h4 className="text-xs uppercase font-bold tracking-wider text-slate-400">
                   Itemized Component Breakdown (Figures & Percentages)
                 </h4>
+                <p className="text-[11px] text-slate-400">
+                  Per-person figures divide by the ONS UK mid-{activePopulationYear} population of {activePopulationMillions.toFixed(4)} million (series UKPOP, released 26 November 2026).
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {activeCategories.map((cat) => {
                     const amount = (activeYearData as any)[cat.key] as number;
                     const percentage = (amount / activeTotal) * 100;
-                    const perCapita = (amount * 1000000000) / (UK_FISCAL_TOTALS.population * 1000000);
+                    const perCapita = (amount * 1000) / activePopulationMillions;
 
                     return (
                       <div
@@ -559,7 +569,7 @@ export const YearlySplitGraphs: React.FC = () => {
                             />
                           </div>
                           <span className="font-mono text-slate-300">
-                            ~£{Math.round(perCapita).toLocaleString()} / person
+                            ~£{Math.round(perCapita).toLocaleString('en-GB')} / person
                           </span>
                         </div>
                       </div>
@@ -569,24 +579,26 @@ export const YearlySplitGraphs: React.FC = () => {
               </div>
 
               {/* Historical Context Callout for this Year */}
-              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs text-slate-300 flex items-center justify-between gap-4">
-                <div>
+              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="min-w-0">
                   <span className="font-bold text-white block">UK Fiscal Context:</span>
                   <span className="text-slate-400">
                     In {activeYearData.year}, total public finance commitments stood at £{activeTotal.toFixed(1)}bn. 
-                    {splitMode === 'spending' && activeYearData.year.includes('2020/21') && ' Marked the historic COVID-19 pandemic surge with £313bn emergency borrowing.'}
-                    {splitMode === 'spending' && activeYearData.year.includes('2022/23') && ' Marked peak 40-year inflation spike driving debt interest payments to record £111.8bn.'}
+                    {splitMode === 'spending' && activeYearData.year.includes('2020/21') && ' Marked the historic COVID-19 pandemic surge, with public sector net borrowing of £310.842bn.'}
+                    {splitMode === 'spending' && activeYearData.year.includes('2022/23') && ' Marked the inflation spike. Treasury public sector debt interest that year was £129.1bn.'}
                   </span>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="text-[10px] text-slate-500 uppercase block">Share of GDP</span>
-                  <span className="text-base font-bold text-blue-400 font-mono">~44.3%</span>
-                </div>
+                {splitMode === 'spending' && tesPercentOfGdp != null && (
+                  <div className="text-left sm:text-right shrink-0 sm:max-w-[11rem]">
+                    <span className="text-[10px] text-slate-500 uppercase block leading-tight">Expenditure on services as % of GDP</span>
+                    <span className="text-base font-bold text-blue-400 font-mono">{tesPercentOfGdp.toFixed(1)}%</span>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center">
+            <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/70 flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-2">
               <span className="text-xs text-slate-500">
                 Tip: Use ← and → arrow buttons to switch years seamlessly.
               </span>

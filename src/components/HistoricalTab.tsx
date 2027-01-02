@@ -82,27 +82,46 @@ export const HistoricalTab: React.FC = () => {
           </span>
         </div>
 
+        {selectedMetric === 'spending_vs_receipts' && (
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Spending (ONS TME)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Receipts (ONS current receipts)</span>
+          </div>
+        )}
+        {selectedMetric === 'borrowing' && (
+          <p className="text-xs text-slate-400">
+            Bars above the zero line are borrowing. Bars below the zero line are surpluses, shown as negative borrowing.
+          </p>
+        )}
+
         {/* Custom Interactive SVG Chart Component */}
-        <div className="w-full h-72 sm:h-80 bg-slate-950 rounded-xl p-4 border border-slate-800 relative flex flex-col justify-end">
+        <div className="w-full h-72 sm:h-80 bg-slate-950 rounded-xl p-3 sm:p-4 border border-slate-800 relative flex flex-col justify-end overflow-x-auto">
           {/* SVG Canvas */}
-          <div className="w-full h-full flex items-end justify-between gap-1 sm:gap-2 pt-6 pb-2">
+          <div className="w-full min-w-0 h-full flex items-end justify-between gap-1 sm:gap-2 pt-6 pb-2">
             {UK_HISTORICAL_DATA.map((item) => {
               let barHeight = 0;
+              let receiptsHeight = 0;
               let label = '';
               let barColor = '#3b82f6';
+              const borrowingMax = 330;
+              const borrowingMin = -40;
+              const borrowingRange = borrowingMax - borrowingMin;
+              const zeroFromBottom = ((0 - borrowingMin) / borrowingRange) * 100;
 
               if (selectedMetric === 'debt') {
                 barHeight = (item.debtPercentGdp / 110) * 100;
                 label = `${item.debtPercentGdp.toFixed(1)}%`;
                 barColor = item.debtPercentGdp > 90 ? '#f59e0b' : item.debtPercentGdp > 60 ? '#3b82f6' : '#10b981';
               } else if (selectedMetric === 'spending_vs_receipts') {
-                barHeight = (item.spending / 1350) * 100;
-                label = `£${item.spending.toFixed(0)}bn`;
+                barHeight = (item.spending / 1400) * 100;
+                receiptsHeight = (item.receipts / 1400) * 100;
+                label = `spending £${item.spending.toFixed(1)}bn, receipts £${item.receipts.toFixed(1)}bn`;
                 barColor = '#6366f1';
               } else if (selectedMetric === 'borrowing') {
-                const normVal = Math.max(0, item.borrowing);
-                barHeight = (normVal / 330) * 100;
-                label = `£${item.borrowing.toFixed(0)}bn`;
+                barHeight = (Math.abs(item.borrowing) / borrowingRange) * 100;
+                label = item.borrowing < 0
+                  ? `£${Math.abs(item.borrowing).toFixed(1)}bn surplus`
+                  : `£${item.borrowing.toFixed(1)}bn borrowing`;
                 barColor = item.borrowing > 150 ? '#ef4444' : item.borrowing > 80 ? '#f97316' : item.borrowing < 0 ? '#10b981' : '#3b82f6';
               } else if (selectedMetric === 'macro') {
                 barHeight = (Math.max(0, item.inflation) / 10) * 100;
@@ -121,20 +140,56 @@ export const HistoricalTab: React.FC = () => {
                   aria-pressed={isSelected}
                   onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveYear(item); } }}
                   onClick={() => setActiveYear(item)}
-                  className="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                  className="flex-1 min-w-0 flex flex-col items-center h-full justify-end group cursor-pointer relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
                 >
                   {/* Floating tooltip on hover */}
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-slate-800 text-[10px] text-white px-2 py-1 rounded shadow-lg whitespace-nowrap z-20 pointer-events-none border border-slate-700">
                     {item.year}: {label}
                   </div>
 
-                  {/* The bar element */}
-                  <div
-                    style={{ height: `${Math.max(8, barHeight)}%`, backgroundColor: barColor }}
-                    className={`w-full rounded-t transition-all duration-300 ${
-                      isSelected ? 'ring-2 ring-white brightness-125' : 'hover:brightness-110 opacity-80'
-                    }`}
-                  />
+                  {selectedMetric === 'spending_vs_receipts' ? (
+                    <div className="w-full h-full flex items-end justify-center gap-0.5">
+                      <div
+                        style={{ height: `${Math.max(4, barHeight)}%`, backgroundColor: '#6366f1' }}
+                        className={`w-1/2 rounded-t transition-all duration-300 ${
+                          isSelected ? 'ring-2 ring-white brightness-125' : 'hover:brightness-110 opacity-80'
+                        }`}
+                        title={`${item.year} spending £${item.spending.toFixed(1)}bn`}
+                      />
+                      <div
+                        style={{ height: `${Math.max(4, receiptsHeight)}%`, backgroundColor: '#10b981' }}
+                        className={`w-1/2 rounded-t transition-all duration-300 ${
+                          isSelected ? 'ring-2 ring-white brightness-125' : 'hover:brightness-110 opacity-80'
+                        }`}
+                        title={`${item.year} receipts £${item.receipts.toFixed(1)}bn`}
+                      />
+                    </div>
+                  ) : selectedMetric === 'borrowing' ? (
+                    <div className="relative w-full h-full">
+                      <div
+                        className="absolute left-0 right-0 border-t border-slate-500/80"
+                        style={{ bottom: `${zeroFromBottom}%` }}
+                        aria-hidden="true"
+                      />
+                      <div
+                        style={{
+                          height: `${Math.max(2, barHeight)}%`,
+                          backgroundColor: barColor,
+                          bottom: item.borrowing < 0 ? `${zeroFromBottom - Math.max(2, barHeight)}%` : `${zeroFromBottom}%`
+                        }}
+                        className={`absolute left-0 right-0 transition-all duration-300 ${
+                          item.borrowing < 0 ? 'rounded-b' : 'rounded-t'
+                        } ${isSelected ? 'ring-2 ring-white brightness-125' : 'hover:brightness-110 opacity-80'}`}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      style={{ height: `${Math.max(8, barHeight)}%`, backgroundColor: barColor }}
+                      className={`w-full rounded-t transition-all duration-300 ${
+                        isSelected ? 'ring-2 ring-white brightness-125' : 'hover:brightness-110 opacity-80'
+                      }`}
+                    />
+                  )}
 
                   {/* Year label underneath */}
                   <div className="mt-2 text-[9px] sm:text-[10px] text-slate-400 rotate-45 sm:rotate-0 origin-left truncate">
